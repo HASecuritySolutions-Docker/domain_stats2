@@ -1,0 +1,5 @@
+# domain_stats itself, installed with --no-deps because 1.0.1 (its last
+# release) pins requests==2.25.1. Its dependencies are in requirements.txt.
+domain_stats==1.0.1 \
+    --hash=sha256:565dac08d22d8db2da0a5821c4bb4368d6f5fdd1b6d95b43b73bff59d70882b2 \
+    --hash=sha256:09f5af3430cf8f4bdce288bb6d57e5367de18a4d72bc1f81b7e55879f2c9894b

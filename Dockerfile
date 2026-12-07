@@ -1,12 +1,20 @@
-FROM python:3.11.2-slim
+FROM python:3.13-slim
 
-MAINTAINER Justin Henderson justin@hasecuritysolutions.com
+LABEL maintainer="Justin Henderson justin@hasecuritysolutions.com"
 
-RUN apt update \
-  && apt dist-upgrade -y \
-  && apt install python3-pip curl -y \
-  && pip3 install pyyaml rdap domain_stats python-whois setuptools flask diskcache gunicorn requests python-dateutil publicsuffixlist \
-  && apt clean \
+# domain_stats 1.0.1 (its last release) pins requests==2.25.1, which has known
+# CVEs. Its dependencies are installed from the hash-locked requirements.txt
+# (generated from requirements.in), then domain_stats itself with --no-deps.
+# curl stays in the image for the healthcheck.
+COPY requirements.txt requirements-domain-stats.txt /tmp/
+RUN apt-get update \
+  && apt-get upgrade -y \
+  && apt-get install -y --no-install-recommends curl \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/* \
+  && pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt \
+  && pip install --no-cache-dir --require-hashes --no-deps -r /tmp/requirements-domain-stats.txt \
+  && rm /tmp/requirements.txt /tmp/requirements-domain-stats.txt \
   && useradd -ms /bin/bash domain_stats \
   && mkdir -p /data
 COPY data /data/
@@ -20,4 +28,4 @@ EXPOSE 8000
 
 STOPSIGNAL SIGTERM
 
-CMD domain-stats /data
+CMD ["domain-stats", "/data"]
